@@ -182,7 +182,9 @@ def test_cluster_main_requires_replaced_scc_and_valid_driving_state(monkeypatch,
 @pytest.mark.parametrize("mode", (0, 1, 2, 4))
 def test_cluster_main_does_not_toggle_or_resume_existing_main(monkeypatch, alt2, mode):
   frames = cluster_main_request(monkeypatch, alt2=alt2, main=True, mode=mode)
-  assert all(values["CRUISE_BUTTONS"] == 0 and not values.get("ADAPTIVE_CRUISE_MAIN_BTN", 0)
+  # An active stock SCC that openpilot does not use is ended with CANCEL (see test_camera_scc_release); never resumed.
+  allowed = {0, 4} if mode in (1, 2) and not alt2 else {0}
+  assert all(values["CRUISE_BUTTONS"] in allowed and not values.get("ADAPTIVE_CRUISE_MAIN_BTN", 0)
              for _, values in frames)
 
 

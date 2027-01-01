@@ -1329,6 +1329,13 @@ def create_ccnc_messages(CP, packer, CAN, frame, CC, CS, hud_control,
         if  HDA_LFA_SymSta == 0 and 0 < frame % 200 < 12:
           values["LFA_BTN"] = 1
 
+        if (getattr(CP, "openpilotLongitudinalControl", False) and not CC.enabled
+            and not getattr(CS, "stock_adopt_pending", False)
+            and CS.MainMode_ACC and CS.ACCMode in (1, 2)
+            and not driver_pressed and not interlock_active
+            and getattr(CS, "softHoldActive", 0) == 0 and 30 < frame % 200 <= 44):
+          values["CRUISE_BUTTONS"] = 4  # release unused camera SCC
+
         if CC.enabled and not interlock_active:
           if not CS.MainMode_ACC:
             if 10 < frame % 200 <= 16 and CS.out.vEgo > 3.:
