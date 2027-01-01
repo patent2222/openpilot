@@ -516,6 +516,7 @@ class CarState(CarStateBase):
                                 and CP.openpilotLongitudinalControl)
     self.stock_adopt_kph = 0.
     self.stock_adopt_frames = 0
+    self.stock_adopt_pending = False  # no-stock-adopt
     self.pedal_interceptor_params = get_pedal_interceptor_params(CP)
     self.pedal_interceptor_state = PedalInterceptorState() if self.pedal_interceptor_params is not None else None
     self.pedal_interceptor_cruise_blocked = True

@@ -1583,6 +1583,7 @@ def create_ccnc_messages(CP, packer, CAN, frame, CC, CS, hud_control,
           hold = {1:0, 2:3, 3:4}[external_hold]
         values['LEFT_BLINK_HOLD'] = 1 if hold == 3 else 0
         values['RIGHT_BLINK_HOLD'] = 1 if hold == 4 else 0
+        if values.get('AUTOLANECHANGE_MSG', 0) in (2, 3, 6, 8, 10, 11, 12): values['AUTOLANECHANGE_MSG'] = 0  # hide-lca-msg
 
         _apply_cluster_lane_lines(values, CS, lat_active, desire)
         _normalize_cluster_corner_objects(values)
