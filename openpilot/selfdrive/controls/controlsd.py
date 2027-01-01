@@ -26,6 +26,7 @@ from openpilot.selfdrive.controls.lib.latcontrol_angle import LatControlAngle, S
 from openpilot.selfdrive.controls.lib.latcontrol_torque import LatControlTorque
 from openpilot.selfdrive.carrot.lead_entry import CRAWL_LIMIT, LeadEntryPreview, fresh as entry_fresh, preview_vehicle
 from openpilot.selfdrive.controls.lib.longcontrol import LongControl
+from openpilot.selfdrive.controls.lib.laneless_center import LanelessCenter
 from openpilot.selfdrive.controls.lib.carrot_cruise import candidate as carrot_cruise_candidate, decel_only
 from openpilot.selfdrive.controls.lib.parallax_steering import ParallaxSteering
 from openpilot.selfdrive.controls.lib.steer_ratio import resolve_vehicle_model_steer_ratio
@@ -79,6 +80,7 @@ class Controls:
     self.curvature = 0.0
     self.desired_curvature = 0.0
     self.px_steering = ParallaxSteering()
+    self.laneless_center = LanelessCenter()
     self.lateral_startup = LateralStartupGate()
     self.lateral_started = False
 
@@ -246,7 +248,8 @@ class Controls:
         curvature = get_lag_adjusted_curvature(self.CP, CS.vEgo, lat_plan.psis, lat_plan.curvatures, steer_actuator_delay + lat_smooth_seconds, lat_plan.distances)
         new_desired_curvature = smooth_value(curvature, self.desired_curvature, lat_smooth_seconds)
     else:
-      target_curvature = model_v2.action.desiredCurvature
+      target_curvature = model_v2.action.desiredCurvature + self.laneless_center.update(
+        CS, model_v2, self.params.get_bool('ParallaxLaneAssist'))
       laneless_tau = laneless_curvature_smooth_tau(CS.vEgo, target_curvature, self.desired_curvature)
       new_desired_curvature = smooth_value(target_curvature, self.desired_curvature, laneless_tau)
 
@@ -517,7 +520,7 @@ class Controls:
 
     io = ControlIO()
     self.physical_blinker_hold.bind_cereal(io)
-    self.params = Tuning(io, self.params, live=('AlwaysLateral', 'ImpactDashcamReboot'),
+    self.params = Tuning(io, self.params, live=('AlwaysLateral', 'ImpactDashcamReboot'), bools=('ParallaxLaneAssist',),
                          ints=('UseLaneLineCurveSpeed', 'LatSuspendAngleDeg', 'AutoTurnControlSpeedTurn', 'SpeedFromPCM', 'LateralTorqueCustom'),
                          floats=('SteerRatioRate', 'CustomSR', 'LatSmoothSec', 'SteerActuatorDelay', 'StoppingAccel',
                                  'LongTuningKpV', 'LongTuningKiV', 'LongTuningKf', 'LateralTorqueAccelFactor', 'LateralTorqueFriction',
